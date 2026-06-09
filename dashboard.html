@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Каталог ЖК</title>
+
+<style>
+body {
+  font-family: Arial;
+  max-width: 900px;
+  margin: auto;
+}
+
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 180px;
+  height: 100vh;
+  background: #111;
+  color: white;
+  padding: 10px;
+}
+
+.sidebar div {
+  padding: 10px;
+  cursor: pointer;
+}
+
+.main {
+  margin-left: 200px;
+  padding: 20px;
+}
+
+input, button {
+  width: 100%;
+  padding: 10px;
+  margin: 5px 0;
+}
+
+.jk {
+  border: 2px solid black;
+  padding: 10px;
+  margin: 10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <div onclick="showCreate()">➕ Создать ЖК</div>
+</div>
+
+<div class="main">
+
+<h1>Каталог ЖК</h1>
+
+<input id="search" placeholder="Поиск ЖК..." oninput="render()">
+
+<div id="createBox" style="display:none;">
+  <input id="jkName" placeholder="Название ЖК">
+  <input id="jkAddress" placeholder="Адрес ЖК">
+  <button onclick="addJK()">Создать</button>
+</div>
+
+<div id="list"></div>
+
+</div>
+
+<script>
+
+let jks = JSON.parse(localStorage.getItem("jks")) || [];
+
+function save() {
+  localStorage.setItem("jks", JSON.stringify(jks));
+}
+
+function showCreate() {
+  document.getElementById("createBox").style.display = "block";
+}
+
+/* CREATE JK */
+function addJK() {
+  const name = document.getElementById("jkName").value.trim();
+  const address = document.getElementById("jkAddress").value.trim();
+
+  if (!name) return;
+
+  jks.push({
+    id: Date.now(),
+    name,
+    address,
+    rooms: []
+  });
+
+  save();
+  render();
+}
+
+/* EDIT */
+function editJK(id) {
+  const jk = jks.find(j => j.id === id);
+
+  const newName = prompt("Название:", jk.name);
+  const newAddress = prompt("Адрес:", jk.address);
+
+  if (newName) jk.name = newName;
+  if (newAddress) jk.address = newAddress;
+
+  save();
+  render();
+}
+
+/* DELETE */
+function deleteJK(id) {
+  if (!confirm("Удалить ЖК?")) return;
+
+  jks = jks.filter(j => j.id !== id);
+  save();
+  render();
+}
+
+/* OPEN JK */
+function openJK(id) {
+  localStorage.setItem("currentJK", id);
+  window.location.href = "jk.html";
+}
+
+/* RENDER */
+function render() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const list = document.getElementById("list");
+
+  list.innerHTML = "";
+
+  jks
+    .filter(jk => jk.name.toLowerCase().includes(q))
+    .forEach(jk => {
+
+      list.innerHTML += `
+        <div class="jk">
+
+          <h3>${jk.name}</h3>
+          <div>${jk.address || ""}</div>
+
+          <button onclick="editJK(${jk.id})">✏️</button>
+          <button onclick="deleteJK(${jk.id})">🗑</button>
+          <button onclick="openJK(${jk.id})">Открыть ЖК</button>
+
+        </div>
+      `;
+    });
+}
+
+render();
+
+</script>
+
+</body>
+</html>

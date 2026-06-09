@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>ЮР лицо</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      max-width: 500px;
+      margin: auto;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Заполнение ЮР лица</h1>
+
+<input id="company" placeholder="Название компании">
+<input id="director" placeholder="ФИО руководителя">
+<input id="bin" placeholder="БИН">
+<input id="account" placeholder="Номер лицевого счета">
+<input id="phone" placeholder="Номер телефона">
+<input id="email" placeholder="Электронная почта">
+<input id="address" placeholder="Юридический адрес">
+
+<button onclick="saveData()">Сохранить</button>
+<button onclick="goBack()">Назад</button>
+
+<script>
+  function saveData() {
+    const data = {
+      company: document.getElementById("company").value,
+      director: document.getElementById("director").value,
+      bin: document.getElementById("bin").value,
+      account: document.getElementById("account").value,
+      phone: document.getElementById("phone").value,
+      email: document.getElementById("email").value,
+      address: document.getElementById("address").value
+    };
+
+    localStorage.setItem("jurData", JSON.stringify(data));
+    alert("Сохранено");
+  }
+
+  function goBack() {
+    window.location.href = "room.html";
+  }
+</script>
+
+</body>
+</html>

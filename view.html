@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Выбор типа</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+    }
+
+    .card {
+      border: 2px solid black;
+      padding: 20px;
+      margin: 20px;
+      cursor: pointer;
+      width: 250px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .card:hover {
+      background-color: #f0f0f0;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Выберите тип заполнения</h1>
+
+<div class="card" onclick="goTo('ip.html')">
+  Заполнить как ИП
+</div>
+
+<div class="card" onclick="goTo('fiz.html')">
+  Заполнить как ФИЗ ЛИЦО
+</div>
+
+<div class="card" onclick="goTo('jur.html')">
+  Заполнить как ЮР ЛИЦО
+</div>
+
+<button onclick="goBack()">Назад</button>
+
+<script>
+  function goTo(page) {
+    window.location.href = page;
+  }
+
+  function goBack() {
+    window.location.href = "index.html";
+  }
+</script>
+
+</body>
+</html>

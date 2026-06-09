@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>ЖК - помещения</title>
+
+<style>
+body {
+  font-family: Arial;
+  margin: 0;
+  background: #f5f5f5;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: -320px;
+  width: 300px;
+  height: 100vh;
+  background: #000;
+  color: #fff;
+  padding: 20px;
+  transition: 0.3s;
+  z-index: 10;
+}
+
+.sidebar.open { left: 0; }
+
+.sidebar input,
+.sidebar button {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0;
+  background: #111;
+  color: white;
+  border: none;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  z-index: 5;
+}
+
+.backdrop.show { display: block; }
+
+.main { padding: 20px; }
+
+.room {
+  display: flex;
+  gap: 15px;
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 12px 0;
+}
+
+.room img {
+  width: 240px;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.room-content { flex: 1; }
+
+button {
+  padding: 8px 10px;
+  margin-top: 6px;
+  border: none;
+  background: #111;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar" id="sidebar">
+
+<h3>Создать помещение</h3>
+
+<input id="name" placeholder="Название">
+<input id="area" placeholder="Площадь">
+<input id="price" placeholder="Стоимость">
+
+<p>Фото (до 3)</p>
+<input type="file" id="img1">
+<input type="file" id="img2">
+<input type="file" id="img3">
+
+<button onclick="addRoom()">Добавить</button>
+
+</div>
+
+<div class="backdrop" id="backdrop" onclick="toggleMenu()"></div>
+
+<div class="main">
+
+<button onclick="toggleMenu()">☰</button>
+
+<h2 id="title"></h2>
+
+<input id="search" placeholder="Поиск..." oninput="render()">
+
+<div id="list"></div>
+
+<button onclick="goBack()">Назад</button>
+
+</div>
+
+<script>
+
+let jks = JSON.parse(localStorage.getItem("jks")) || [];
+let jkId = localStorage.getItem("currentJK");
+
+let jk = jks.find(j => j.id == jkId);
+
+document.getElementById("title").innerText =
+  jk.name + " | " + (jk.address || "");
+
+/* SAVE */
+function save() {
+  localStorage.setItem("jks", JSON.stringify(jks));
+}
+
+/* SIDEBAR */
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("backdrop").classList.toggle("show");
+}
+
+/* SAFE READ FILE */
+function readFile(file) {
+  return new Promise(resolve => {
+    if (!file) return resolve("");
+
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result);
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ADD ROOM (СТАБИЛЬНО 3 ФОТО) */
+async function addRoom() {
+  const name = document.getElementById("name").value.trim();
+  const area = document.getElementById("area").value.trim();
+  const price = document.getElementById("price").value.trim();
+
+  if (!name || !area) return;
+
+  const files = [
+    document.getElementById("img1").files[0],
+    document.getElementById("img2").files[0],
+    document.getElementById("img3").files[0]
+  ];
+
+  const images = [];
+
+  for (let f of files) {
+    const img = await readFile(f);
+    if (img) images.push(img);
+  }
+
+  jk.rooms.push({
+    id: Date.now(),
+    name,
+    area,
+    price,
+    images
+  });
+
+  save();
+  render();
+  clearInputs();
+}
+
+/* CLEAR */
+function clearInputs() {
+  document.getElementById("name").value = "";
+  document.getElementById("area").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("img1").value = "";
+  document.getElementById("img2").value = "";
+  document.getElementById("img3").value = "";
+}
+
+/* DELETE */
+function deleteRoom(id) {
+  if (!confirm("Удалить помещение?")) return;
+
+  jk.rooms = jk.rooms.filter(r => r.id !== id);
+  save();
+  render();
+}
+
+/* EDIT */
+function editRoom(id) {
+  const r = jk.rooms.find(r => r.id === id);
+
+  const name = prompt("Название:", r.name);
+  const area = prompt("Площадь:", r.area);
+  const price = prompt("Стоимость:", r.price);
+
+  if (name) r.name = name;
+  if (area) r.area = area;
+  if (price) r.price = price;
+
+  save();
+  render();
+}
+
+/* CONTRACT */
+function openContract(id) {
+  window.location.href = "view.html?roomId=" + id;
+}
+
+/* LINK (ВОЗВРАТИЛ) */
+function generateLink(id) {
+  const link = window.location.origin + "/view.html?roomId=" + id;
+  navigator.clipboard.writeText(link);
+  alert("Ссылка скопирована:\n" + link);
+}
+
+/* RENDER */
+function render() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const list = document.getElementById("list");
+
+  list.innerHTML = "";
+
+  jk.rooms
+    .filter(r => r.name.toLowerCase().includes(q))
+    .forEach(r => {
+
+      const img = r.images?.[0] || "";
+
+      list.innerHTML += `
+        <div class="room">
+
+          ${img ? `<img src="${img}">` : ""}
+
+          <div class="room-content">
+
+            <b>${r.name}</b><br>
+            📐 ${r.area} м²<br>
+            💰 ${r.price || "—"}<br>
+
+            <button onclick="openContract(${r.id})">📄 договор</button>
+            <button onclick="generateLink(${r.id})">🔗 ссылка</button>
+
+            <button onclick="editRoom(${r.id})">✏️</button>
+            <button onclick="deleteRoom(${r.id})">🗑</button>
+
+          </div>
+
+        </div>
+      `;
+    });
+}
+
+function goBack() {
+  window.location.href = "dashboard.html";
+}
+
+render();
+
+</script>
+
+</body>
+</html>

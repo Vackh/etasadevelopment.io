@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>ИП</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      max-width: 500px;
+      margin: auto;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Заполнение ИП</h1>
+
+<input id="org" placeholder="Название организации">
+<input id="fio" placeholder="ФИО">
+<input id="iin" placeholder="ИИН/БИН">
+<input id="account" placeholder="Номер лицевого счета Юр лица">
+<input id="phone" placeholder="Номер телефона">
+<input id="email" placeholder="Электронная почта">
+
+<button onclick="saveData()">Сохранить</button>
+<button onclick="goBack()">Назад</button>
+
+<script>
+  function saveData() {
+    const data = {
+      org: document.getElementById("org").value,
+      fio: document.getElementById("fio").value,
+      iin: document.getElementById("iin").value,
+      account: document.getElementById("account").value,
+      phone: document.getElementById("phone").value,
+      email: document.getElementById("email").value
+    };
+
+    localStorage.setItem("ipData", JSON.stringify(data));
+    alert("Сохранено");
+  }
+
+  function goBack() {
+    window.location.href = "room.html";
+  }
+</script>
+
+</body>
+</html>

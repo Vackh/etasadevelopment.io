@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Физ лицо</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      max-width: 500px;
+      margin: auto;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Заполнение ФИЗ лица</h1>
+
+<input id="fio" placeholder="ФИО">
+<input id="iin" placeholder="ИИН">
+<input id="address" placeholder="Адрес проживания">
+<input id="phone" placeholder="Номер телефона">
+<input id="email" placeholder="Электронная почта">
+
+<button onclick="saveData()">Сохранить</button>
+<button onclick="goBack()">Назад</button>
+
+<script>
+  function saveData() {
+    const data = {
+      fio: document.getElementById("fio").value,
+      iin: document.getElementById("iin").value,
+      address: document.getElementById("address").value,
+      phone: document.getElementById("phone").value,
+      email: document.getElementById("email").value
+    };
+
+    localStorage.setItem("fizData", JSON.stringify(data));
+    alert("Сохранено");
+  }
+
+  function goBack() {
+    window.location.href = "room.html";
+  }
+</script>
+
+</body>
+</html>
